@@ -17,7 +17,7 @@ under Annex III 3(b) of the EU AI Act.
 
 ![Overview](docs/overview.png)
 
-Interactive framework map: download [`docs/framework_map.html`](docs/framework_map.html) and open it in a browser.
+Interactive architecture (live page): https://mg-ai-lab.github.io/firstsight/ (source: [`docs/index.html`](docs/index.html)). The earlier framework map is in [`docs/framework_map.html`](docs/framework_map.html).
 
 ## Framework map: who touches a Feature ID, and when
 

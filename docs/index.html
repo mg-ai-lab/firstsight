@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FirstSight architecture</title>
+<meta name="claude:search" content="Interactive architecture diagram of the FirstSight AI Governance Dashboard: five layers from governance to visibility and 24 numbered flows colored by lifecycle step. Click a step such as Define or Flag, or click a component, to highlight its flows and read each one in plain words. It prints as a clean figure with the full flow list, like a system diagram in a research paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#1f2a30,#e8edf0);--mute:light-dark(#5f6b72,#9aa8b0);--band:light-dark(#f1f4f6,#161b22);--line:light-dark(#d5dbdf,#2a323b);--box:light-dark(#ffffff,#1b222b);--edge:light-dark(#7d8b94,#5d6b74);--core:#0D3B66;
+--define:#6A1B9A;--develop:#1565C0;--identify:#E08600;--flag:#C62828;--notify:#2E7D32;--resolve:#00838F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800}
+.lede{margin:0 0 18px;color:var(--mute);max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chips button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--c,var(--edge));background:var(--box);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--c,var(--ink));color:#fff;border-color:var(--c,var(--ink))}
+.chips button:focus-visible{outline:3px solid var(--develop);outline-offset:2px}
+</style>
+<h1>FirstSight architecture</h1>
+<p class="lede">Five layers, 24 numbered flows. Pick a lifecycle step or click any component to follow its flows.</p>
+<div class="chips" id="chips"></div>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}
+.node rect{fill:var(--box);stroke:var(--edge);stroke-width:1.2}
+.node.core rect{fill:var(--core);stroke:var(--core)}
+.node text{fill:var(--ink);font:500 15px Figtree,sans-serif}
+.node.core text{fill:#fff;font-weight:800}
+.node.sel rect{stroke:var(--ink);stroke-width:3}
+.flow{transition:opacity .2s}
+.dim{opacity:.12}
+.lane text{fill:var(--mute);font:italic 600 13px Figtree,sans-serif}
+.badge text{font:800 12px Figtree,sans-serif}
+aside{border-top:4px solid var(--sel,var(--ink));padding-top:12px}
+aside h2{font-size:20px;margin:0 0 10px;font-weight:800}
+aside ol{list-style:none;margin:0;padding:0}
+aside li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:start}
+aside li b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2.5px solid;font-size:13px;background:var(--box)}
+aside li span small{display:block;color:var(--mute);font-size:13px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+@media print{.chips,.lede{display:none}.wrap{grid-template-columns:1fr}.dim{opacity:1}aside li{break-inside:avoid;padding:4px 0}aside ol{columns:2;column-gap:24px}h1{font-size:24px}}
+</style>
+<div class="wrap">
+  <svg id="d" viewBox="0 0 680 690" role="img" aria-labelledby="dt"><title id="dt">FirstSight architecture: five layers and 24 numbered flows</title></svg>
+  <aside id="panel"><h2 id="ph"></h2><ol id="list"></ol><p class="note">Flow numbers match Fig. 2 in the paper. Source and prototype: github.com/mg-ai-lab/firstsight</p></aside>
+</div>
+</main>
+<script>
+{
+const S={define:['Define','1-3'],develop:['Develop','4-7'],identify:['Identify','8-10'],flag:['Flag','11-17'],notify:['Notify','18-21'],resolve:['Resolve','22-24']};
+const col=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
+// geometry in figure units (x 0..100, y up), converted to px
+const K=6.8,TOP=103,px=x=>x*K,py=y=>(TOP-y)*K;
+const LANES=[['Governance',81,103],['Build',62,81],['Runtime',43,62],['Control',24,43],['Visibility',4.5,24]];
+const X={A:13,B:36,C:59,D:85},W=18.6,HB=9.6;
+const LY={};LANES.forEach(([n,a,b])=>LY[n]=(a+b)/2-(n==='Governance'?1.2:0));
+const NODES=[['legal','A','Governance','Legal &|policy'],['inc','B','Governance','Incident|experts'],['rub','C','Governance','Severity|rubric'],['priv','D','Governance','Privacy &|compliance'],
+['reg','B','Build','FID|registry'],['chk','C','Build','Build|checks'],['dev','D','Build','Developers'],
+['usr','A','Runtime','Users'],['ai','B','Runtime','AI method|+ FID',1],['grd','C','Runtime','Guards',1],
+['evd','A','Control','Evidence|chain'],['act','B','Control','Action|K0 to K2',1],['eng','C','Control','Severity|engine',1],['ntf','D','Control','Notify|teams'],
+['rgl','A','Visibility','Regulators'],['pub','B','Visibility','Public|page'],['dsh','C','Visibility','Dashboard',1],['ldr','D','Visibility','Leaders']];
+const N={};NODES.forEach(([k,c,l])=>N[k]=[X[c],LY[l]]);
+const P=(k,s,o=0)=>{const[x,y]=N[k];return{t:[x+o,y+HB/2],b:[x+o,y-HB/2],l:[x-W/2,y+o],r:[x+W/2,y+o]}[s]};
+const gy=LY.Governance,by=LY.Build,ry=LY.Runtime,cy=LY.Control,vy=LY.Visibility,gb=gy-HB/2;
+// [n, step, from, to, points, badge {seg,at} or 'above', text]
+const F=[
+[1,'define','legal','rub',[P('legal','t',3),[36,101.6],P('rub','t',-3)],{curve:1},'Legal and policy set the rules in the severity rubric'],
+[2,'define','inc','rub',[P('inc','r'),P('rub','l')],'above','Incident experts add impact scores to the rubric'],
+[3,'define','rub','priv',[P('rub','r'),P('priv','l')],'above','Privacy and compliance approve each rubric version'],
+[4,'develop','rub','dev',[[56,gb],[56,81.8],[80.5,81.8],[80.5,by+HB/2]],{seg:1,at:.42},'Rubric codes reach developers'],
+[5,'develop','dev','chk',[P('dev','l'),P('chk','r')],'above','Developers submit code to build checks'],
+[6,'develop','chk','reg',[P('chk','l'),P('reg','r')],'above','Build checks register the FID'],
+[7,'develop','reg','ai',[P('reg','b'),P('ai','t')],{seg:0,at:.5},'The method is deployed with its FID'],
+[8,'identify','usr','ai',[P('usr','r'),P('ai','l')],'above','A user calls the AI method'],
+[9,'identify','ai','grd',[P('ai','r'),P('grd','l')],'above','Guards check the answer before delivery'],
+[10,'identify','grd','usr',[[54,ry-HB/2],[54,45.3],[13,45.3],[13,ry-HB/2]],{seg:1,at:.27},'The user gets the answer or a safe reply'],
+[11,'flag','grd','eng',[[63,ry-HB/2],[63,cy+HB/2]],{seg:0,at:.5},'Guards raise an exception to the severity engine'],
+[12,'flag','rub','eng',[[63,gb],[63,84.4],[75,84.4],[75,40.6],[66,40.6],[66,cy+HB/2]],{seg:2,at:.47},'The engine scores it with the current rubric version'],
+[13,'flag','eng','dsh',[P('eng','b'),P('dsh','t')],{seg:0,at:.5},'The dashboard cell for that FID updates'],
+[14,'flag','eng','act',[P('eng','l'),P('act','r')],'above','The engine selects action K0, K1 or K2'],
+[15,'flag','act','ai',[P('act','t'),P('ai','b')],{seg:0,at:.5},'Only that FID is reviewed, stepped down or paused'],
+[16,'flag','act','evd',[P('act','l'),P('evd','r')],'above','The event joins the hash-chained evidence'],
+[17,'flag','act','pub',[P('act','b'),P('pub','t')],{seg:0,at:.5},'The public page shows the feature status'],
+[18,'notify','eng','ntf',[P('eng','r'),P('ntf','l')],'above','Teams are notified according to severity'],
+[19,'notify','ntf','dev',[P('ntf','t'),P('dev','b')],{seg:0,at:.5},'The feature owner and developers fix the cause'],
+[20,'notify','ntf','priv',[P('ntf','r'),[97.4,cy],[97.4,gy],P('priv','r')],{seg:1,at:.5},'Privacy and compliance are informed of serious events'],
+[21,'notify','dsh','ldr',[P('dsh','r'),P('ldr','l')],'above','Leaders see product health on the dashboard'],
+[22,'resolve','priv','reg',[[89,gb],[89,78.6],[40,78.6],[40,by+HB/2]],{seg:0,at:.5},'After the fix, an approver re-enables the FID'],
+[23,'resolve','evd','rgl',[P('evd','b',6),P('rgl','t',6)],{seg:0,at:.5},'Evidence supports reports to regulators'],
+[24,'resolve','pub','usr',[[36,vy-HB/2],[36,6.6],[1.4,6.6],[1.4,ry],P('usr','l')],{seg:2,at:.55},'Users see the restored status']];
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const defs=el('defs',{});
+Object.keys(S).forEach(s=>{const m=el('marker',{id:'h-'+s,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},defs);el('path',{d:'M0 0L10 5L0 10z',fill:col(s)},m)});
+LANES.forEach(([n,a,b],i)=>{const g=el('g',{class:'lane'});el('rect',{x:0,y:py(b),width:680,height:(b-a)*K,fill:i%2?'none':'var(--band)'},g);const t=el('text',{x:24,y:py(b)+16},g);t.textContent=n});
+const flows={};
+F.forEach(([n,s,a,b,pts,bd,txt])=>{
+  const g=el('g',{class:'flow','data-s':s,'data-n':n});
+  const c=col(s),P2=pts.map(([x,y])=>[px(x),py(y)]);
+  const d=bd.curve?`M${P2[0]}Q${P2[1][0]},${P2[1][1]-60} ${P2[2]}`:'M'+P2.map(p=>p.join(',')).join('L');
+  el('path',{d,fill:'none',stroke:'var(--bg)','stroke-width':6},g);
+  el('path',{d,fill:'none',stroke:c,'stroke-width':2.4,'marker-end':`url(#h-${s})`},g);
+  let bx,byy;
+  if(bd.curve){bx=P2[1][0];byy=P2[1][1]-22}
+  else if(bd==='above'){bx=(P2[0][0]+P2[1][0])/2;byy=P2[0][1]-23}
+  else{const[p,q]=[P2[bd.seg],P2[bd.seg+1]];bx=p[0]+(q[0]-p[0])*bd.at;byy=p[1]+(q[1]-p[1])*bd.at}
+  const bg=el('g',{class:'badge'},g);el('circle',{cx:bx,cy:byy,r:15,fill:'var(--box)',stroke:c,'stroke-width':2.4},bg);
+  const t=el('text',{x:bx,y:byy+4.5,'text-anchor':'middle',fill:c},bg);t.textContent=n;
+  flows[n]={g,s,a,b,txt};
+});
+const nodes={};
+NODES.forEach(([k,c,l,lab,core])=>{
+  const[x,y]=N[k];const g=el('g',{class:'node'+(core?' core':''),tabindex:0,role:'button','aria-label':lab.replace('|',' ')});
+  el('rect',{x:px(x-W/2),y:py(y+HB/2),width:W*K,height:HB*K,rx:9},g);
+  const L=lab.split('|');L.forEach((s,i)=>{const t=el('text',{x:px(x),y:py(y)+5+(i-(L.length-1)/2)*18,'text-anchor':'middle'},g);t.textContent=s});
+  g.onclick=()=>pick('node',k);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick('node',k)}};
+  nodes[k]=g;
+});
+const chips=document.getElementById('chips');
+chips.innerHTML=`<button data-s="all" aria-pressed="true">All 24 flows</button>`+Object.entries(S).map(([k,[n,r]])=>`<button data-s="${k}" style="--c:var(--${k})" aria-pressed="false">${n} ${r}</button>`).join('');
+chips.onclick=e=>{const b=e.target.closest('button');if(b)pick('step',b.dataset.s)};
+const ph=document.getElementById('ph'),list=document.getElementById('list'),panel=document.getElementById('panel');
+function pick(kind,v){
+  let keep;
+  if(kind==='step')keep=n=>v==='all'||flows[n].s===v;
+  else keep=n=>flows[n].a===v||flows[n].b===v;
+  for(const b of chips.children)b.setAttribute('aria-pressed',String(kind==='step'&&b.dataset.s===v));
+  for(const k in nodes)nodes[k].classList.toggle('sel',kind==='node'&&k===v);
+  const shown=[];
+  for(const n in flows){const on=keep(+n);flows[n].g.classList.toggle('dim',!on);if(on)shown.push(+n)}
+  const lab=kind==='node'?nodes[v].getAttribute('aria-label'):(v==='all'?'All 24 flows':S[v][0]+' flows '+S[v][1]);
+  ph.textContent=kind==='node'?lab+': '+shown.length+' flows':lab;
+  panel.style.setProperty('--sel',kind==='step'&&v!=='all'?col(v):'var(--ink)');
+  list.innerHTML=shown.map(n=>{const f=flows[n];return `<li><b style="color:${col(f.s)};border-color:${col(f.s)}">${n}</b><span>${f.txt}<small>${S[f.s][0]}</small></span></li>`}).join('');
+}
+pick('step','all');
+}
+</script>
+</body>
+</html>
